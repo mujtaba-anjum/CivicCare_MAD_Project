@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "CivicCare",
+    "slug": "civiccare",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FBF7F4",
+    "android": {
+      "package": "com.civiccare.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#FBF7F4"
+      }
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}
