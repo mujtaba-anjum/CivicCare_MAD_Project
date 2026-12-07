@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FBF7F4",
+    "scheme": "civiccare",
     "android": {
       "package": "com.civiccare.app",
       "adaptiveIcon": {
@@ -13,7 +14,8 @@
       }
     },
     "plugins": [
-      "expo-asset"
+      "expo-asset",
+      "expo-router"
     ]
   }
 }

@@ -1,17 +1,19 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../theme/theme';
 
+// Top of a home screen: small greeting, big title, and an optional Log out button.
 export default function ScreenHeader({ greeting, title, onLogout }) {
   return (
     <View style={styles.header}>
-      <View>
+      <View style={styles.titleCol}>
         {greeting ? <Text style={styles.greeting}>{greeting}</Text> : null}
         <Text style={styles.title}>{title}</Text>
       </View>
 
       {onLogout ? (
-        <Pressable onPress={onLogout} style={styles.logout}>
-          <Text style={styles.logoutText}>Log out</Text>
+        <Pressable onPress={onLogout} style={({ pressed }) => [styles.logout, pressed && styles.pressed]}>
+          <Ionicons name="log-out-outline" size={20} color={colors.primaryText} />
         </Pressable>
       ) : null}
     </View>
@@ -27,26 +29,28 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: spacing.sm,
   },
+  titleCol: {
+    flex: 1,
+  },
   greeting: {
     fontSize: 14,
     color: colors.textMuted,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 26,
+    fontWeight: '800',
     color: colors.text,
+    marginTop: 2,
   },
   logout: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    width: 42,
+    height: 42,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surfaceSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  logoutText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.secondaryText,
+  pressed: {
+    opacity: 0.7,
   },
 });

@@ -1,23 +1,39 @@
-export const ADMIN_EMAIL = 'admin@civiccare.demo';
+// Sample data for the UI phase. Replaced by Cloud Firestore in the next phase.
 
+// The society office account (the management staff who receive every complaint).
+// Any other email is a resident.
+export const ADMIN_EMAIL = 'office@civiccare';
+
+// Complaint types a resident can pick. `icon` is a MaterialCommunityIcons name.
 export const CATEGORIES = [
-  { key: 'garbage', label: 'Garbage', icon: '🗑️' },
-  { key: 'pothole', label: 'Pothole', icon: '🕳️' },
-  { key: 'streetlight', label: 'Streetlight', icon: '💡' },
-  { key: 'sewerage', label: 'Sewerage', icon: '🚰' },
-  { key: 'water', label: 'Water Leakage', icon: '💧' },
-  { key: 'tree', label: 'Damaged Tree', icon: '🌳' },
+  { key: 'garbage', label: 'Garbage', icon: 'trash-can', tint: 'mint' },
+  { key: 'pothole', label: 'Pothole', icon: 'road-variant', tint: 'peach' },
+  { key: 'streetlight', label: 'Streetlight', icon: 'lightbulb-on', tint: 'primary' },
+  { key: 'sewerage', label: 'Sewerage', icon: 'pipe-leak', tint: 'accent' },
+  { key: 'water', label: 'Water Leakage', icon: 'water', tint: 'primary' },
+  { key: 'tree', label: 'Damaged Tree', icon: 'tree', tint: 'mint' },
 ];
 
 export const STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected'];
 
+// The order a report moves through. Rejected is a separate end, handled in the UI.
+export const STATUS_FLOW = ['Pending', 'In Progress', 'Resolved'];
+
+// Departments the society office sends a complaint to.
+// The office picks one; the department's lead person then does the work.
 export const DEPARTMENTS = [
-  { name: 'Sanitation', lead: 'Ali Raza', handles: 'Garbage' },
-  { name: 'Roads', lead: 'Usman Khan', handles: 'Potholes' },
-  { name: 'Electrical', lead: 'Bilal Ahmed', handles: 'Streetlights' },
-  { name: 'Water & Sewerage', lead: 'Hamza Tariq', handles: 'Sewerage and water leaks' },
-  { name: 'Parks & Trees', lead: 'Farhan Iqbal', handles: 'Trees and parks' },
+  { name: 'Sanitation', lead: 'Ali Raza' },
+  { name: 'Roads', lead: 'Usman Khan' },
+  { name: 'Electrical', lead: 'Bilal Ahmed' },
+  { name: 'Water & Sewerage', lead: 'Hamza Tariq' },
+  { name: 'Parks & Trees', lead: 'Farhan Iqbal' },
 ];
+
+// Quick lookup from a category label to its icon name.
+export function iconForCategory(label) {
+  const match = CATEGORIES.find((item) => item.label === label);
+  return match ? match.icon : 'alert-circle';
+}
 
 export const SAMPLE_USERS = {
   resident: { id: 'u1', name: 'Sara Malik', role: 'resident' },
@@ -36,6 +52,7 @@ export const SAMPLE_REPORTS = [
     status: 'Resolved',
     department: 'Sanitation',
     adminNote: 'Cleaned on 28 Nov. Thank you for reporting.',
+    hasPhoto: true,
   },
   {
     id: 'r2',
@@ -48,6 +65,7 @@ export const SAMPLE_REPORTS = [
     status: 'In Progress',
     department: 'Roads',
     adminNote: 'Material ordered. Work on Monday.',
+    hasPhoto: true,
   },
   {
     id: 'r3',
@@ -60,6 +78,7 @@ export const SAMPLE_REPORTS = [
     status: 'Pending',
     department: null,
     adminNote: '',
+    hasPhoto: false,
   },
   {
     id: 'r4',
@@ -72,6 +91,7 @@ export const SAMPLE_REPORTS = [
     status: 'Pending',
     department: null,
     adminNote: '',
+    hasPhoto: true,
   },
   {
     id: 'r5',
@@ -84,6 +104,7 @@ export const SAMPLE_REPORTS = [
     status: 'Rejected',
     department: null,
     adminNote: 'Pipe belongs to the water board. Reported to them.',
+    hasPhoto: false,
   },
   {
     id: 'r6',
@@ -96,8 +117,9 @@ export const SAMPLE_REPORTS = [
     status: 'In Progress',
     department: 'Parks & Trees',
     adminNote: 'Scheduled for pruning.',
+    hasPhoto: true,
   },
 ];
 
-// Used by the "Use my location" button in the demo.
-export const DEMO_LOCATION = 'Block C, Street 4';
+// Filled by the "Use my location" button.
+export const MY_LOCATION = 'Block C, Street 4';

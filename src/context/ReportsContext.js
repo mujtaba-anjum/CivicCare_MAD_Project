@@ -1,9 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SAMPLE_REPORTS } from '../data/sampleData';
 
+// Set to true to show the error screen with its Retry button.
 export const SIMULATE_ERROR = false;
 
-const FAKE_DELAY_MS = 800;
+// Short wait so the loading spinner is visible, like a real network call.
+const LOAD_DELAY_MS = 700;
 
 const ReportsContext = createContext(null);
 
@@ -24,7 +26,7 @@ export function ReportsProvider({ children }) {
       }
       setReports(SAMPLE_REPORTS);
       setLoadState('ready');
-    }, FAKE_DELAY_MS);
+    }, LOAD_DELAY_MS);
   }, []);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function ReportsProvider({ children }) {
     const report = {
       id: `r${Date.now()}`,
       status: 'Pending',
-      staff: null,
+      department: null,
       adminNote: '',
       hasPhoto: false,
       createdAt: todayISO(),
