@@ -1,3 +1,5 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
@@ -11,10 +13,20 @@ import {
 } from 'react-native';
 import AppButton from '../components/AppButton';
 import FormField from '../components/FormField';
+import { useSession } from '../context/SessionContext';
 import { ADMIN_EMAIL, SAMPLE_USERS } from '../data/sampleData';
-import { colors, radius, spacing } from '../theme/theme';
+import { colors, radius, shadow, spacing } from '../theme/theme';
 
-export default function LoginScreen({ navigation }) {
+// Three short value points shown under the logo.
+const HIGHLIGHTS = [
+  { icon: 'bullhorn-outline', text: 'Report a local problem in seconds' },
+  { icon: 'progress-check', text: 'Track its status until it is fixed' },
+  { icon: 'office-building-outline', text: 'The society office handles every report' },
+];
+
+// First screen (route "/") when nobody is logged in. Login and Register share one screen.
+export default function LoginScreen() {
+  const { setUser } = useSession();
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,15 +38,14 @@ export default function LoginScreen({ navigation }) {
       return;
     }
 
+    // The office email opens All Reports; any other email signs in as a resident.
     const isAdmin = email.trim().toLowerCase() === ADMIN_EMAIL;
     const user = isAdmin
       ? SAMPLE_USERS.admin
       : { ...SAMPLE_USERS.resident, name: isRegister ? name.trim() : SAMPLE_USERS.resident.name };
 
-    navigation.reset({
-      index: 0,
-      routes: [{ name: isAdmin ? 'AllReports' : 'MyReports', params: { user } }],
-    });
+    setUser(user);
+    router.replace(isAdmin ? '/all-reports' : '/my-reports');
   }
 
   return (
@@ -44,11 +55,20 @@ export default function LoginScreen({ navigation }) {
     >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Text style={styles.logo}>🏡</Text>
+          <View style={styles.logoBadge}>
+            <MaterialCommunityIcons name="home-city" size={34} color={colors.primaryText} />
+          </View>
           <Text style={styles.title}>CivicCare</Text>
-          <Text style={styles.subtitle}>
-            Report a local problem and follow it until it is fixed.
-          </Text>
+          <Text style={styles.subtitle}>Your society, reported and resolved.</Text>
+        </View>
+
+        <View style={styles.highlights}>
+          {HIGHLIGHTS.map((item) => (
+            <View key={item.text} style={styles.highlightRow}>
+              <MaterialCommunityIcons name={item.icon} size={20} color={colors.primaryDeep} />
+              <Text style={styles.highlightText}>{item.text}</Text>
+            </View>
+          ))}
         </View>
 
         <View style={styles.card}>
@@ -80,6 +100,7 @@ export default function LoginScreen({ navigation }) {
 
           <AppButton
             title={isRegister ? 'Register' : 'Login'}
+            icon={isRegister ? 'person-add-outline' : 'log-in-outline'}
             onPress={handleSubmit}
             style={styles.submit}
           />
@@ -109,32 +130,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.lg,
   },
-  logo: {
-    fontSize: 56,
+  logoBadge: {
+    width: 76,
+    height: 76,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 30,
+    fontWeight: '800',
     color: colors.primaryText,
-    marginTop: spacing.sm,
+    marginTop: spacing.md,
   },
   subtitle: {
     fontSize: 14,
     color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: 6,
-    paddingHorizontal: 12,
+    marginTop: 4,
+  },
+  highlights: {
+    backgroundColor: colors.surfaceSoft,
+    borderRadius: radius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+  highlightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  highlightText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: colors.text,
   },
   card: {
     backgroundColor: colors.surface,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadow,
   },
   cardTitle: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.text,
     marginBottom: spacing.md,
   },
@@ -147,7 +188,7 @@ const styles = StyleSheet.create({
   },
   switchText: {
     fontSize: 14,
-    fontWeight: '500',
-    color: colors.secondaryText,
+    fontWeight: '600',
+    color: colors.primaryText,
   },
 });
