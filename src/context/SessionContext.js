@@ -1,7 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
-// Remembers who is logged in (resident or society office) while the app is open.
-// Next phase: Firebase Authentication keeps the login after the app is closed.
 const SessionContext = createContext(null);
 
 export function SessionProvider({ children }) {

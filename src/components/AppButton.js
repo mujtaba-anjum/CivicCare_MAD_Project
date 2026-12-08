@@ -2,8 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors, radius, spacing } from '../theme/theme';
 
-// One button used everywhere.
-// variant: 'primary' (filled), 'soft' (pastel fill) or 'outline'. icon: an Ionicons name.
 export default function AppButton({ title, onPress, variant = 'primary', icon, style }) {
   const textColor =
     variant === 'primary' ? '#FFFFFF' : variant === 'soft' ? colors.primaryText : colors.primaryText;

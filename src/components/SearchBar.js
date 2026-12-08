@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { colors, radius, spacing } from '../theme/theme';
 
-// Rounded search box with an icon and a clear button.
 export default function SearchBar({ value, onChangeText, placeholder = 'Search reports' }) {
   return (
     <View style={styles.wrapper}>

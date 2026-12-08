@@ -13,7 +13,6 @@ import { useSession } from '../context/SessionContext';
 import { SAMPLE_USERS } from '../data/sampleData';
 import { colors, spacing } from '../theme/theme';
 
-// Resident home (route "/my-reports"): this resident's own reports, with filter and search.
 export default function MyReportsScreen() {
   const { user: loggedInUser, setUser } = useSession();
   const user = loggedInUser ?? SAMPLE_USERS.resident;

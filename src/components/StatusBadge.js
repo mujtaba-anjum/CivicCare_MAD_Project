@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { statusColors } from '../theme/theme';
 
-// Coloured pill with a dot: Pending, In Progress, Resolved or Rejected.
 export default function StatusBadge({ status }) {
   const palette = statusColors[status] ?? statusColors.Pending;
 

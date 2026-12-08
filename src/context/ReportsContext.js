@@ -1,10 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SAMPLE_REPORTS } from '../data/sampleData';
 
-// Set to true to show the error screen with its Retry button.
 export const SIMULATE_ERROR = false;
 
-// Short wait so the loading spinner is visible, like a real network call.
 const LOAD_DELAY_MS = 700;
 
 const ReportsContext = createContext(null);
@@ -15,7 +13,7 @@ function todayISO() {
 
 export function ReportsProvider({ children }) {
   const [reports, setReports] = useState([]);
-  const [loadState, setLoadState] = useState('loading'); // 'loading' | 'ready' | 'error'
+  const [loadState, setLoadState] = useState('loading');
 
   const loadReports = useCallback(() => {
     setLoadState('loading');

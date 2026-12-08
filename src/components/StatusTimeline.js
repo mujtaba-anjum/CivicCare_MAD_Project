@@ -3,8 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { STATUS_FLOW } from '../data/sampleData';
 import { colors, spacing, statusColors } from '../theme/theme';
 
-// A small progress line: Pending -> In Progress -> Resolved.
-// If the report is Rejected, it shows a single rejected row instead.
 export default function StatusTimeline({ status }) {
   if (status === 'Rejected') {
     const palette = statusColors.Rejected;

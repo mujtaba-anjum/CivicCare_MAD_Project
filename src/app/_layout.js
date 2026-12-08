@@ -4,7 +4,6 @@ import { ReportsProvider } from '../context/ReportsContext';
 import { SessionProvider } from '../context/SessionContext';
 import { colors } from '../theme/theme';
 
-// Root of the app. Every file in src/app is a screen; this file sets up the stack and the shared state.
 export default function RootLayout() {
   return (
     <SessionProvider>

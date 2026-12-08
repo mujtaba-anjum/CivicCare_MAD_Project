@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing } from '../theme/theme';
 
-// Top of a home screen: small greeting, big title, and an optional Log out button.
 export default function ScreenHeader({ greeting, title, onLogout }) {
   return (
     <View style={styles.header}>

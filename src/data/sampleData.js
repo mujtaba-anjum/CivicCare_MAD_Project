@@ -1,10 +1,5 @@
-// Sample data for the UI phase. Replaced by Cloud Firestore in the next phase.
-
-// The society office account (the management staff who receive every complaint).
-// Any other email is a resident.
 export const ADMIN_EMAIL = 'office@civiccare';
 
-// Complaint types a resident can pick. `icon` is a MaterialCommunityIcons name.
 export const CATEGORIES = [
   { key: 'garbage', label: 'Garbage', icon: 'trash-can', tint: 'mint' },
   { key: 'pothole', label: 'Pothole', icon: 'road-variant', tint: 'peach' },
@@ -16,11 +11,8 @@ export const CATEGORIES = [
 
 export const STATUSES = ['Pending', 'In Progress', 'Resolved', 'Rejected'];
 
-// The order a report moves through. Rejected is a separate end, handled in the UI.
 export const STATUS_FLOW = ['Pending', 'In Progress', 'Resolved'];
 
-// Departments the society office sends a complaint to.
-// The office picks one; the department's lead person then does the work.
 export const DEPARTMENTS = [
   { name: 'Sanitation', lead: 'Ali Raza' },
   { name: 'Roads', lead: 'Usman Khan' },
@@ -29,7 +21,6 @@ export const DEPARTMENTS = [
   { name: 'Parks & Trees', lead: 'Farhan Iqbal' },
 ];
 
-// Quick lookup from a category label to its icon name.
 export function iconForCategory(label) {
   const match = CATEGORIES.find((item) => item.label === label);
   return match ? match.icon : 'alert-circle';
@@ -121,5 +112,4 @@ export const SAMPLE_REPORTS = [
   },
 ];
 
-// Filled by the "Use my location" button.
 export const MY_LOCATION = 'Block C, Street 4';

@@ -6,7 +6,6 @@ import { CATEGORIES, iconForCategory } from '../data/sampleData';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 import { formatDate } from '../utils/formatDate';
 
-// One row in a report list: icon, category, status, description, place and date.
 export default function ReportCard({ report, onPress }) {
   const tint = CATEGORIES.find((c) => c.label === report.category)?.tint ?? 'primary';
 

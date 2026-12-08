@@ -17,14 +17,12 @@ import { useSession } from '../context/SessionContext';
 import { ADMIN_EMAIL, SAMPLE_USERS } from '../data/sampleData';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 
-// Three short value points shown under the logo.
 const HIGHLIGHTS = [
   { icon: 'bullhorn-outline', text: 'Report a local problem in seconds' },
   { icon: 'progress-check', text: 'Track its status until it is fixed' },
   { icon: 'office-building-outline', text: 'The society office handles every report' },
 ];
 
-// First screen (route "/") when nobody is logged in. Login and Register share one screen.
 export default function LoginScreen() {
   const { setUser } = useSession();
   const [isRegister, setIsRegister] = useState(false);
@@ -38,7 +36,6 @@ export default function LoginScreen() {
       return;
     }
 
-    // The office email opens All Reports; any other email signs in as a resident.
     const isAdmin = email.trim().toLowerCase() === ADMIN_EMAIL;
     const user = isAdmin
       ? SAMPLE_USERS.admin

@@ -2,8 +2,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATUSES } from '../data/sampleData';
 import { radius, shadow, spacing, statusColors } from '../theme/theme';
 
-// Four small tiles showing how many reports are in each status.
-// Pass `activeStatus` and `onSelect` to make the tiles tappable filters.
 export default function StatusSummary({ reports, activeStatus, onSelect }) {
   return (
     <View style={styles.row}>
