@@ -17,6 +17,7 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="register" options={{ title: 'Create Account' }} />
           <Stack.Screen name="my-reports" options={{ headerShown: false }} />
           <Stack.Screen name="all-reports" options={{ headerShown: false }} />
           <Stack.Screen name="new-report" options={{ title: 'New Report' }} />

@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
@@ -13,36 +13,30 @@ import {
 } from 'react-native';
 import AppButton from '../components/AppButton';
 import FormField from '../components/FormField';
+import RoleToggle from '../components/RoleToggle';
 import { useSession } from '../context/SessionContext';
-import { ADMIN_EMAIL, SAMPLE_USERS } from '../data/sampleData';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 
-const HIGHLIGHTS = [
-  { icon: 'bullhorn-outline', text: 'Report a local problem in seconds' },
-  { icon: 'progress-check', text: 'Track its status until it is fixed' },
-  { icon: 'office-building-outline', text: 'The society office handles every report' },
-];
-
 export default function LoginScreen() {
-  const { setUser } = useSession();
-  const [isRegister, setIsRegister] = useState(false);
-  const [name, setName] = useState('');
+  const { login } = useSession();
+  const { registered } = useLocalSearchParams();
+  const [role, setRole] = useState('resident');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  function handleSubmit() {
-    if (!email.trim() || !password.trim() || (isRegister && !name.trim())) {
-      Alert.alert('Missing details', 'Please fill in all the boxes.');
+  function handleLogin() {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Missing details', 'Please enter your email and password.');
       return;
     }
 
-    const isAdmin = email.trim().toLowerCase() === ADMIN_EMAIL;
-    const user = isAdmin
-      ? SAMPLE_USERS.admin
-      : { ...SAMPLE_USERS.resident, name: isRegister ? name.trim() : SAMPLE_USERS.resident.name };
+    const result = login(email, password, role);
+    if (!result.ok) {
+      Alert.alert('Login failed', result.error);
+      return;
+    }
 
-    setUser(user);
-    router.replace(isAdmin ? '/all-reports' : '/my-reports');
+    router.replace(result.user.role === 'admin' ? '/all-reports' : '/my-reports');
   }
 
   return (
@@ -59,26 +53,19 @@ export default function LoginScreen() {
           <Text style={styles.subtitle}>Your society, reported and resolved.</Text>
         </View>
 
-        <View style={styles.highlights}>
-          {HIGHLIGHTS.map((item) => (
-            <View key={item.text} style={styles.highlightRow}>
-              <MaterialCommunityIcons name={item.icon} size={20} color={colors.primaryDeep} />
-              <Text style={styles.highlightText}>{item.text}</Text>
-            </View>
-          ))}
-        </View>
+        {registered ? (
+          <View style={styles.banner}>
+            <MaterialCommunityIcons name="check-circle" size={18} color={colors.mintText} />
+            <Text style={styles.bannerText}>Account created. Please log in to continue.</Text>
+          </View>
+        ) : null}
 
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>{isRegister ? 'Create account' : 'Welcome back'}</Text>
+          <Text style={styles.cardTitle}>Login to continue</Text>
 
-          {isRegister && (
-            <FormField
-              label="Full name"
-              placeholder="e.g. Sara Malik"
-              value={name}
-              onChangeText={setName}
-            />
-          )}
+          <Text style={styles.label}>I am a</Text>
+          <RoleToggle value={role} onChange={setRole} />
+
           <FormField
             label="Email"
             placeholder="you@example.com"
@@ -96,16 +83,14 @@ export default function LoginScreen() {
           />
 
           <AppButton
-            title={isRegister ? 'Register' : 'Login'}
-            icon={isRegister ? 'person-add-outline' : 'log-in-outline'}
-            onPress={handleSubmit}
+            title={role === 'admin' ? 'Login as Society Admin' : 'Login as Resident'}
+            icon="log-in-outline"
+            onPress={handleLogin}
             style={styles.submit}
           />
 
-          <Pressable onPress={() => setIsRegister(!isRegister)} style={styles.switch}>
-            <Text style={styles.switchText}>
-              {isRegister ? 'Already have an account? Login' : 'New here? Create an account'}
-            </Text>
+          <Pressable onPress={() => router.push('/register')} style={styles.switch}>
+            <Text style={styles.switchText}>New here? Create an account</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -147,22 +132,20 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginTop: 4,
   },
-  highlights: {
-    backgroundColor: colors.surfaceSoft,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-    marginBottom: spacing.lg,
-  },
-  highlightRow: {
+  banner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    backgroundColor: colors.mint,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
   },
-  highlightText: {
+  bannerText: {
     flex: 1,
     fontSize: 13.5,
-    color: colors.text,
+    fontWeight: '600',
+    color: colors.mintText,
   },
   card: {
     backgroundColor: colors.surface,
@@ -175,6 +158,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.text,
     marginBottom: spacing.md,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text,
+    marginBottom: 6,
   },
   submit: {
     marginTop: spacing.sm,
