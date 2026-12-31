@@ -9,18 +9,25 @@ import StateMessage from '../components/StateMessage';
 import StatusSummary from '../components/StatusSummary';
 import { useReports } from '../context/ReportsContext';
 import { useSession } from '../context/SessionContext';
+import { SAMPLE_USERS } from '../data/sampleData';
 import { colors, spacing } from '../theme/theme';
 
 export default function AllReportsScreen() {
-  const { setUser } = useSession();
+  const { user: loggedInUser, logout } = useSession();
+  const user = loggedInUser ?? SAMPLE_USERS.admin;
   const { reports, loadState, loadReports } = useReports();
 
   const [statusFilter, setStatusFilter] = useState(null);
   const [query, setQuery] = useState('');
 
+  const societyReports = useMemo(
+    () => reports.filter((report) => report.society === user.society),
+    [reports, user.society]
+  );
+
   const visible = useMemo(() => {
     const text = query.trim().toLowerCase();
-    return reports.filter((report) => {
+    return societyReports.filter((report) => {
       const matchStatus = !statusFilter || report.status === statusFilter;
       const matchText =
         !text ||
@@ -30,16 +37,16 @@ export default function AllReportsScreen() {
         report.userName.toLowerCase().includes(text);
       return matchStatus && matchText;
     });
-  }, [reports, statusFilter, query]);
+  }, [societyReports, statusFilter, query]);
 
   function handleLogout() {
-    setUser(null);
+    logout();
     router.replace('/');
   }
 
   return (
     <View style={styles.container}>
-      <ScreenHeader greeting="Society Office" title="All Reports" onLogout={handleLogout} />
+      <ScreenHeader greeting={`Society Office · ${user.society}`} title="All Reports" onLogout={handleLogout} />
 
       {loadState === 'loading' && <StateMessage type="loading" message="Loading reports..." />}
 
@@ -59,7 +66,7 @@ export default function AllReportsScreen() {
           ListHeaderComponent={
             <View>
               <StatusSummary
-                reports={reports}
+                reports={societyReports}
                 activeStatus={statusFilter}
                 onSelect={setStatusFilter}
               />
@@ -70,8 +77,8 @@ export default function AllReportsScreen() {
             <ReportCard report={item} onPress={() => router.push(`/report/${item.id}`)} />
           )}
           ListEmptyComponent={
-            reports.length === 0 ? (
-              <EmptyState icon="📭" message="No reports yet." />
+            societyReports.length === 0 ? (
+              <EmptyState icon="📭" message="No reports in your society yet." />
             ) : (
               <EmptyState icon="🔍" message="No reports match this filter." />
             )

@@ -14,7 +14,7 @@ import { SAMPLE_USERS } from '../data/sampleData';
 import { colors, spacing } from '../theme/theme';
 
 export default function MyReportsScreen() {
-  const { user: loggedInUser, setUser } = useSession();
+  const { user: loggedInUser, logout } = useSession();
   const user = loggedInUser ?? SAMPLE_USERS.resident;
   const { reports, loadState, loadReports } = useReports();
 
@@ -42,7 +42,7 @@ export default function MyReportsScreen() {
   const firstName = user.name.split(' ')[0];
 
   function handleLogout() {
-    setUser(null);
+    logout();
     router.replace('/');
   }
 

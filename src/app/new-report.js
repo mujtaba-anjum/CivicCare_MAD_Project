@@ -29,6 +29,7 @@ export default function NewReportScreen() {
     addReport({
       userId: user.id,
       userName: user.name,
+      society: user.society,
       category,
       description: description.trim(),
       location,
