@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { STATUSES } from '../data/sampleData';
+import { STATUSES } from '../data/appData';
 import { radius, shadow, spacing, statusColors } from '../theme/theme';
 
 export default function StatusSummary({ reports, activeStatus, onSelect }) {

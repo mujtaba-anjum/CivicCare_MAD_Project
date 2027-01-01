@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
-import { STATUS_FLOW } from '../data/sampleData';
+import { STATUS_FLOW } from '../data/appData';
 import { colors, spacing, statusColors } from '../theme/theme';
 
 export default function StatusTimeline({ status }) {

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CategoryIcon from './CategoryIcon';
 import StatusBadge from './StatusBadge';
-import { CATEGORIES, iconForCategory } from '../data/sampleData';
+import { CATEGORIES, iconForCategory } from '../data/appData';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 import { formatDate } from '../utils/formatDate';
 

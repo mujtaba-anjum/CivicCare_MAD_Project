@@ -19,6 +19,9 @@ export const colors = {
   peach: '#F7D9C4',
   peachText: '#A65B36',
 
+  danger: '#FADEDA',
+  dangerText: '#9B3D3D',
+
   photoPlaceholder: '#E8F1F9',
 };
 
