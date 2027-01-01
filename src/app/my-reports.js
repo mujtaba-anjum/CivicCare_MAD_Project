@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import AppButton from '../components/AppButton';
 import EmptyState from '../components/EmptyState';
@@ -10,20 +10,22 @@ import StateMessage from '../components/StateMessage';
 import StatusSummary from '../components/StatusSummary';
 import { useReports } from '../context/ReportsContext';
 import { useSession } from '../context/SessionContext';
-import { SAMPLE_USERS } from '../data/sampleData';
 import { colors, spacing } from '../theme/theme';
 
 export default function MyReportsScreen() {
-  const { user: loggedInUser, logout } = useSession();
-  const user = loggedInUser ?? SAMPLE_USERS.resident;
+  const { user, logout } = useSession();
   const { reports, loadState, loadReports } = useReports();
 
   const [statusFilter, setStatusFilter] = useState(null);
   const [query, setQuery] = useState('');
 
+  useEffect(() => {
+    if (!user) router.replace('/');
+  }, [user]);
+
   const myReports = useMemo(
-    () => reports.filter((report) => report.userId === user.id),
-    [reports, user.id]
+    () => reports.filter((report) => report.userId === user?.id),
+    [reports, user?.id]
   );
 
   const visible = useMemo(() => {
@@ -39,6 +41,8 @@ export default function MyReportsScreen() {
     });
   }, [myReports, statusFilter, query]);
 
+  if (!user) return null;
+
   const firstName = user.name.split(' ')[0];
 
   function handleLogout() {
@@ -48,7 +52,11 @@ export default function MyReportsScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader greeting={`Hi, ${firstName}`} title="My Reports" onLogout={handleLogout} />
+      <ScreenHeader
+        greeting={`Hi, ${firstName} · ${user.society}`}
+        title="My Reports"
+        onLogout={handleLogout}
+      />
 
       {loadState === 'loading' && <StateMessage type="loading" message="Loading reports..." />}
 

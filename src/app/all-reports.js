@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
+import AppButton from '../components/AppButton';
 import EmptyState from '../components/EmptyState';
 import ReportCard from '../components/ReportCard';
 import ScreenHeader from '../components/ScreenHeader';
@@ -9,20 +10,22 @@ import StateMessage from '../components/StateMessage';
 import StatusSummary from '../components/StatusSummary';
 import { useReports } from '../context/ReportsContext';
 import { useSession } from '../context/SessionContext';
-import { SAMPLE_USERS } from '../data/sampleData';
 import { colors, spacing } from '../theme/theme';
 
 export default function AllReportsScreen() {
-  const { user: loggedInUser, logout } = useSession();
-  const user = loggedInUser ?? SAMPLE_USERS.admin;
+  const { user, logout } = useSession();
   const { reports, loadState, loadReports } = useReports();
 
   const [statusFilter, setStatusFilter] = useState(null);
   const [query, setQuery] = useState('');
 
+  useEffect(() => {
+    if (!user) router.replace('/');
+  }, [user]);
+
   const societyReports = useMemo(
-    () => reports.filter((report) => report.society === user.society),
-    [reports, user.society]
+    () => reports.filter((report) => report.society === user?.society),
+    [reports, user?.society]
   );
 
   const visible = useMemo(() => {
@@ -38,6 +41,8 @@ export default function AllReportsScreen() {
       return matchStatus && matchText;
     });
   }, [societyReports, statusFilter, query]);
+
+  if (!user) return null;
 
   function handleLogout() {
     logout();
@@ -71,6 +76,14 @@ export default function AllReportsScreen() {
                 onSelect={setStatusFilter}
               />
               <SearchBar value={query} onChangeText={setQuery} placeholder="Search name, place or type" />
+              <View style={styles.actions}>
+                <AppButton
+                  title="View residents"
+                  icon="people-outline"
+                  variant="outline"
+                  onPress={() => router.push('/residents')}
+                />
+              </View>
             </View>
           }
           renderItem={({ item }) => (
@@ -97,5 +110,9 @@ const styles = StyleSheet.create({
   list: {
     padding: spacing.md,
     paddingTop: spacing.sm,
+  },
+  actions: {
+    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
   },
 });
