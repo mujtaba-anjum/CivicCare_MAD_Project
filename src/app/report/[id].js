@@ -1,16 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AppButton from '../../components/AppButton';
 import CategoryIcon from '../../components/CategoryIcon';
+import Popup from '../../components/Popup';
 import EmptyState from '../../components/EmptyState';
 import FormField from '../../components/FormField';
 import StatusBadge from '../../components/StatusBadge';
 import StatusTimeline from '../../components/StatusTimeline';
 import { useReports } from '../../context/ReportsContext';
 import { useSession } from '../../context/SessionContext';
-import { CATEGORIES, DEPARTMENTS, STATUSES, iconForCategory } from '../../data/sampleData';
+import { CATEGORIES, DEPARTMENTS, STATUSES, iconForCategory } from '../../data/appData';
 import { colors, radius, shadow, spacing } from '../../theme/theme';
 import { formatDate } from '../../utils/formatDate';
 
@@ -24,6 +25,8 @@ export default function ReportDetailsScreen() {
   const [status, setStatus] = useState(report?.status ?? 'Pending');
   const [department, setDepartment] = useState(report?.department ?? null);
   const [note, setNote] = useState(report?.adminNote ?? '');
+  const [saving, setSaving] = useState(false);
+  const [popup, setPopup] = useState('');
 
   if (!report) {
     return (
@@ -35,11 +38,21 @@ export default function ReportDetailsScreen() {
 
   const tint = CATEGORIES.find((c) => c.label === report.category)?.tint ?? 'primary';
 
-  function handleSave() {
-    updateReport(report.id, { status, department, adminNote: note.trim() });
-    Alert.alert('Saved', `Status is now "${status}". The resident will see this on their report.`, [
-      { text: 'OK', onPress: () => router.back() },
-    ]);
+  async function handleSave() {
+    setSaving(true);
+    const result = await updateReport(report.id, {
+      status,
+      department,
+      adminNote: note.trim(),
+    });
+    setSaving(false);
+
+    if (!result.ok) {
+      setPopup(result.error);
+      return;
+    }
+
+    router.back();
   }
 
   return (
@@ -64,16 +77,14 @@ export default function ReportDetailsScreen() {
       </View>
 
       
-      <View style={styles.photo}>
-        <Ionicons
-          name={report.hasPhoto ? 'image' : 'image-outline'}
-          size={30}
-          color={colors.primaryText}
-        />
-        <Text style={styles.photoText}>
-          {report.hasPhoto ? 'Photo attached' : 'No photo attached'}
-        </Text>
-      </View>
+      {report.photoUrl ? (
+        <Image source={{ uri: report.photoUrl }} style={styles.photoImage} resizeMode="cover" />
+      ) : (
+        <View style={styles.photo}>
+          <Ionicons name="image-outline" size={30} color={colors.primaryText} />
+          <Text style={styles.photoText}>No photo attached</Text>
+        </View>
+      )}
 
       
       <View style={styles.card}>
@@ -116,9 +127,15 @@ export default function ReportDetailsScreen() {
             onChangeText={setNote}
           />
 
-          <AppButton title="Save changes" icon="checkmark" onPress={handleSave} />
+          <AppButton
+            title={saving ? 'Saving...' : 'Save changes'}
+            icon="checkmark"
+            onPress={saving ? undefined : handleSave}
+          />
         </View>
       )}
+
+      <Popup message={popup} title="Report" onClose={() => setPopup('')} />
     </ScrollView>
   );
 }
@@ -198,6 +215,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    marginBottom: spacing.md,
+  },
+  photoImage: {
+    width: '100%',
+    height: 220,
+    borderRadius: radius.lg,
+    backgroundColor: colors.photoPlaceholder,
     marginBottom: spacing.md,
   },
   photoText: {
