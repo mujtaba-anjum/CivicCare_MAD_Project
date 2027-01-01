@@ -70,7 +70,7 @@ export default function LoginScreen() {
             <MaterialCommunityIcons name="home-city" size={34} color={colors.primaryText} />
           </View>
           <Text style={styles.title}>CivicCare</Text>
-          <Text style={styles.subtitle}>Your society, reported and resolved.</Text>
+          <Text style={styles.subtitle}>Your area, reported and resolved.</Text>
         </View>
 
         {registered ? (
@@ -109,7 +109,7 @@ export default function LoginScreen() {
               submitting
                 ? 'Logging in...'
                 : role === 'admin'
-                  ? 'Login as Society Admin'
+                  ? 'Login as Area Admin'
                   : 'Login as Resident'
             }
             icon="log-in-outline"

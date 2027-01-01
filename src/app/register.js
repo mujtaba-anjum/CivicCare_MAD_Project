@@ -73,8 +73,8 @@ export default function RegisterScreen() {
     if (!society.trim()) {
       setPopup(
         role === 'admin'
-          ? 'Please enter your society name.'
-          : 'Please choose your society from the list.'
+          ? 'Please enter your area name.'
+          : 'Please choose your area from the list.'
       );
       return;
     }
@@ -130,25 +130,25 @@ export default function RegisterScreen() {
           {role === 'admin' ? (
             <>
               <FormField
-                label="Society name"
-                placeholder="e.g. Green Valley"
+                label="Area name"
+                placeholder="e.g. Green Valley or 7 Durand Road"
                 value={society}
                 onChangeText={setSociety}
               />
               <Text style={styles.hint}>
-                You are registering your society office. Residents will choose this name when they
+                You are registering your area office. Residents will choose this name when they
                 sign up.
               </Text>
             </>
           ) : (
             <>
-              <Text style={styles.label}>Choose your society</Text>
+              <Text style={styles.label}>Choose your area</Text>
               {loadingSocieties ? (
-                <Text style={styles.hint}>Loading societies…</Text>
+                <Text style={styles.hint}>Loading areas…</Text>
               ) : societies.length === 0 ? (
                 <View style={styles.notice}>
                   <Text style={styles.noticeText}>
-                    No society has registered yet. Ask your society office to create an account
+                    No area has registered yet. Ask your area office to create an account
                     first.
                   </Text>
                 </View>
@@ -158,11 +158,11 @@ export default function RegisterScreen() {
                     <SearchBar
                       value={societyQuery}
                       onChangeText={setSocietyQuery}
-                      placeholder="Search your society"
+                      placeholder="Search your area"
                     />
                   )}
                   {filteredSocieties.length === 0 ? (
-                    <Text style={styles.hint}>No society matches your search.</Text>
+                    <Text style={styles.hint}>No area matches your search.</Text>
                   ) : (
                     <View style={styles.chips}>
                       {filteredSocieties.map((item) => {
@@ -182,7 +182,7 @@ export default function RegisterScreen() {
                     </View>
                   )}
                   <Text style={styles.hint}>
-                    Can&apos;t find your society? Ask your society office to register it on CivicCare
+                    Can&apos;t find your area? Ask your area office to register it on CivicCare
                     first.
                   </Text>
                 </>

@@ -4,7 +4,7 @@ import { colors, radius, spacing } from '../theme/theme';
 
 const OPTIONS = [
   { role: 'resident', label: 'Resident', icon: 'home-account' },
-  { role: 'admin', label: 'Society Admin', icon: 'office-building' },
+  { role: 'admin', label: 'Area Admin', icon: 'office-building' },
 ];
 
 export default function RoleToggle({ value, onChange }) {

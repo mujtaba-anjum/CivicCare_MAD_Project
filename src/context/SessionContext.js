@@ -34,7 +34,7 @@ export function SessionProvider({ children }) {
 
   const register = useCallback(async ({ name, email, password, role, society }) => {
     const cleanSociety = (society || '').trim();
-    if (!cleanSociety) return { ok: false, error: 'Please choose or enter a society.' };
+    if (!cleanSociety) return { ok: false, error: 'Please choose or enter an area.' };
 
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().toLowerCase(),
@@ -95,7 +95,7 @@ export function SessionProvider({ children }) {
     }
     if (role && profile.role !== role) {
       await supabase.auth.signOut();
-      const label = role === 'admin' ? 'Society Admin' : 'Resident';
+      const label = role === 'admin' ? 'Area Admin' : 'Resident';
       return { ok: false, error: `This account is not a ${label} account.` };
     }
     setUser(profile);

@@ -37,7 +37,7 @@ export default function ResidentsScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.headerBox}>
-        <Text style={styles.subtitle}>Society Office · {user.society}</Text>
+        <Text style={styles.subtitle}>Area Office · {user.society}</Text>
         <Text style={styles.title}>Residents</Text>
       </View>
 
@@ -74,7 +74,7 @@ export default function ResidentsScreen() {
           ListEmptyComponent={
             <EmptyState
               icon="👥"
-              message="No residents have joined your society yet."
+              message="No residents have joined your area yet."
             />
           }
         />

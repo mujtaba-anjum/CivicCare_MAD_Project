@@ -51,7 +51,7 @@ export default function AllReportsScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader greeting={`Society Office · ${user.society}`} title="All Reports" onLogout={handleLogout} />
+      <ScreenHeader greeting={`Area Office · ${user.society}`} title="All Reports" onLogout={handleLogout} />
 
       {loadState === 'loading' && <StateMessage type="loading" message="Loading reports..." />}
 
@@ -91,7 +91,7 @@ export default function AllReportsScreen() {
           )}
           ListEmptyComponent={
             societyReports.length === 0 ? (
-              <EmptyState icon="📭" message="No reports in your society yet." />
+              <EmptyState icon="📭" message="No reports in your area yet." />
             ) : (
               <EmptyState icon="🔍" message="No reports match this filter." />
             )
