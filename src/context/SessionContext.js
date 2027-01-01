@@ -1,55 +1,115 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { SAMPLE_ACCOUNTS } from '../data/sampleData';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { supabase } from '../lib/supabase';
 
 const SessionContext = createContext(null);
 
+async function loadProfile(userId) {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+  if (error || !data) return null;
+  return { id: data.id, name: data.name, role: data.role, society: data.society };
+}
+
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [accounts, setAccounts] = useState(SAMPLE_ACCOUNTS);
+  const [initializing, setInitializing] = useState(true);
 
-  const register = useCallback(
-    (fields) => {
-      const email = fields.email.trim().toLowerCase();
-      const taken = accounts.some((account) => account.email.toLowerCase() === email);
-      if (taken) {
-        return { ok: false, error: 'An account with this email already exists.' };
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (active && data.session) {
+        const profile = await loadProfile(data.session.user.id);
+        if (active) setUser(profile);
       }
-      const account = {
-        id: `acc${Date.now()}`,
-        name: fields.name.trim(),
-        email,
-        password: fields.password,
-        role: fields.role,
-        society: fields.society,
-      };
-      setAccounts((prev) => [...prev, account]);
-      return { ok: true };
-    },
-    [accounts]
-  );
+      if (active) setInitializing(false);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-  const login = useCallback(
-    (email, password, role) => {
-      const target = email.trim().toLowerCase();
-      const account = accounts.find((item) => item.email.toLowerCase() === target);
-      if (!account || account.password !== password) {
-        return { ok: false, error: 'Wrong email or password.' };
-      }
-      if (role && account.role !== role) {
-        const label = role === 'admin' ? 'Society Admin' : 'Resident';
-        return { ok: false, error: `This account is not a ${label} account.` };
-      }
-      setUser(account);
-      return { ok: true, user: account };
-    },
-    [accounts]
-  );
+  const register = useCallback(async ({ name, email, password, role, society }) => {
+    const cleanSociety = (society || '').trim();
+    if (!cleanSociety) return { ok: false, error: 'Please choose or enter a society.' };
 
-  const logout = useCallback(() => setUser(null), []);
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) return { ok: false, error: error.message };
+    const userId = data.user?.id;
+    if (!userId) return { ok: false, error: 'Could not create the account.' };
+
+    // A society admin creates their society (if it does not already exist).
+    if (role === 'admin') {
+      const { error: societyError } = await supabase
+        .from('societies')
+        .upsert({ name: cleanSociety }, { onConflict: 'name', ignoreDuplicates: true });
+      if (societyError) {
+        await supabase.auth.signOut();
+        return { ok: false, error: societyError.message };
+      }
+    }
+
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .insert({ id: userId, name: name.trim(), role, society: cleanSociety });
+    await supabase.auth.signOut();
+    if (profileError) return { ok: false, error: profileError.message };
+    return { ok: true };
+  }, []);
+
+  const listSocieties = useCallback(async () => {
+    const { data, error } = await supabase.from('societies').select('name').order('name');
+    if (error) return [];
+    return (data ?? []).map((row) => row.name);
+  }, []);
+
+  // Society admin: list the residents registered in the admin's own society.
+  // Row Level Security makes sure an admin only ever sees their own society's residents.
+  const listResidents = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, name, society')
+      .eq('role', 'resident')
+      .order('name');
+    if (error) return { ok: false, error: error.message, residents: [] };
+    return { ok: true, residents: data ?? [] };
+  }, []);
+
+  const login = useCallback(async (email, password, role) => {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error) return { ok: false, error: 'Wrong email or password.' };
+
+    const profile = await loadProfile(data.user.id);
+    if (!profile) {
+      await supabase.auth.signOut();
+      return { ok: false, error: 'Profile not found for this account.' };
+    }
+    if (role && profile.role !== role) {
+      await supabase.auth.signOut();
+      const label = role === 'admin' ? 'Society Admin' : 'Resident';
+      return { ok: false, error: `This account is not a ${label} account.` };
+    }
+    setUser(profile);
+    return { ok: true, user: profile };
+  }, []);
+
+  const logout = useCallback(async () => {
+    setUser(null);
+    await supabase.auth.signOut();
+  }, []);
 
   const value = useMemo(
-    () => ({ user, setUser, accounts, register, login, logout }),
-    [user, accounts, register, login, logout]
+    () => ({ user, initializing, register, login, logout, listSocieties, listResidents }),
+    [user, initializing, register, login, logout, listSocieties, listResidents]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
