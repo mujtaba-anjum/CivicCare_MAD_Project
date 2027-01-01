@@ -131,7 +131,7 @@ export default function RegisterScreen() {
             <>
               <FormField
                 label="Area name"
-                placeholder="e.g. Green Valley or 7 Durand Road"
+                placeholder="e.g. Model Town or 7 Durand Road"
                 value={society}
                 onChangeText={setSociety}
               />
