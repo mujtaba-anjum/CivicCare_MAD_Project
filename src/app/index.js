@@ -1,8 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Alert,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,30 +13,50 @@ import {
 } from 'react-native';
 import AppButton from '../components/AppButton';
 import FormField from '../components/FormField';
+import Popup from '../components/Popup';
 import RoleToggle from '../components/RoleToggle';
 import { useSession } from '../context/SessionContext';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 
 export default function LoginScreen() {
-  const { login } = useSession();
+  const { login, user, initializing } = useSession();
   const { registered } = useLocalSearchParams();
   const [role, setRole] = useState('resident');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [popup, setPopup] = useState('');
 
-  function handleLogin() {
+  useEffect(() => {
+    if (!initializing && user) {
+      router.replace(user.role === 'admin' ? '/all-reports' : '/my-reports');
+    }
+  }, [initializing, user]);
+
+  async function handleLogin() {
     if (!email.trim() || !password.trim()) {
-      Alert.alert('Missing details', 'Please enter your email and password.');
+      setPopup('Please enter your email and password.');
       return;
     }
 
-    const result = login(email, password, role);
+    setSubmitting(true);
+    const result = await login(email, password, role);
+    setSubmitting(false);
+
     if (!result.ok) {
-      Alert.alert('Login failed', result.error);
+      setPopup(result.error);
       return;
     }
 
     router.replace(result.user.role === 'admin' ? '/all-reports' : '/my-reports');
+  }
+
+  if (initializing || user) {
+    return (
+      <View style={[styles.flex, styles.center]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
   }
 
   return (
@@ -80,12 +100,20 @@ export default function LoginScreen() {
             secureTextEntry
             value={password}
             onChangeText={setPassword}
+            returnKeyType="go"
+            onSubmitEditing={handleLogin}
           />
 
           <AppButton
-            title={role === 'admin' ? 'Login as Society Admin' : 'Login as Resident'}
+            title={
+              submitting
+                ? 'Logging in...'
+                : role === 'admin'
+                  ? 'Login as Society Admin'
+                  : 'Login as Resident'
+            }
             icon="log-in-outline"
-            onPress={handleLogin}
+            onPress={submitting ? undefined : handleLogin}
             style={styles.submit}
           />
 
@@ -94,6 +122,8 @@ export default function LoginScreen() {
           </Pressable>
         </View>
       </ScrollView>
+
+      <Popup message={popup} title="Login" onClose={() => setPopup('')} />
     </KeyboardAvoidingView>
   );
 }
@@ -102,6 +132,10 @@ const styles = StyleSheet.create({
   flex: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  center: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   container: {
     flexGrow: 1,

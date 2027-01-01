@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,28 +11,80 @@ import {
 } from 'react-native';
 import AppButton from '../components/AppButton';
 import FormField from '../components/FormField';
+import Popup from '../components/Popup';
 import RoleToggle from '../components/RoleToggle';
+import SearchBar from '../components/SearchBar';
 import { useSession } from '../context/SessionContext';
-import { SOCIETIES } from '../data/sampleData';
 import { colors, radius, shadow, spacing } from '../theme/theme';
 
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
 export default function RegisterScreen() {
-  const { register } = useSession();
+  const { register, listSocieties } = useSession();
   const [role, setRole] = useState('resident');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [society, setSociety] = useState(SOCIETIES[0]);
+  const [society, setSociety] = useState('');
+  const [societies, setSocieties] = useState([]);
+  const [societyQuery, setSocietyQuery] = useState('');
+  const [loadingSocieties, setLoadingSocieties] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [popup, setPopup] = useState('');
 
-  function handleRegister() {
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const list = await listSocieties();
+      if (active) {
+        setSocieties(list);
+        setLoadingSocieties(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [listSocieties]);
+
+  function handleRoleChange(next) {
+    setRole(next);
+    setSociety('');
+  }
+
+  const filteredSocieties = societies.filter((item) =>
+    item.toLowerCase().includes(societyQuery.trim().toLowerCase())
+  );
+
+  async function handleRegister() {
     if (!name.trim() || !email.trim() || !password.trim()) {
-      Alert.alert('Missing details', 'Please fill in your name, email and password.');
+      setPopup('Please fill in your name, email and password.');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setPopup('Please enter a valid email address, like you@example.com.');
+      return;
+    }
+    if (password.length < 6) {
+      setPopup('Password must be at least 6 characters long.');
+      return;
+    }
+    if (!society.trim()) {
+      setPopup(
+        role === 'admin'
+          ? 'Please enter your society name.'
+          : 'Please choose your society from the list.'
+      );
       return;
     }
 
-    const result = register({ name, email, password, role, society });
+    setSubmitting(true);
+    const result = await register({ name, email, password, role, society });
+    setSubmitting(false);
+
     if (!result.ok) {
-      Alert.alert('Could not register', result.error);
+      setPopup(result.error);
       return;
     }
 
@@ -50,7 +101,7 @@ export default function RegisterScreen() {
           <Text style={styles.cardTitle}>Create your account</Text>
 
           <Text style={styles.label}>Register as</Text>
-          <RoleToggle value={role} onChange={setRole} />
+          <RoleToggle value={role} onChange={handleRoleChange} />
 
           <FormField
             label="Full name"
@@ -68,32 +119,81 @@ export default function RegisterScreen() {
           />
           <FormField
             label="Password"
-            placeholder="Choose a password"
+            placeholder="Choose a password (min 6 characters)"
             secureTextEntry
             value={password}
             onChangeText={setPassword}
+            returnKeyType="go"
+            onSubmitEditing={handleRegister}
           />
 
-          <Text style={styles.label}>Society</Text>
-          <View style={styles.chips}>
-            {SOCIETIES.map((item) => {
-              const selected = society === item;
-              return (
-                <Pressable
-                  key={item}
-                  onPress={() => setSociety(item)}
-                  style={[styles.chip, selected && styles.chipSelected]}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{item}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          {role === 'admin' ? (
+            <>
+              <FormField
+                label="Society name"
+                placeholder="e.g. Green Valley"
+                value={society}
+                onChangeText={setSociety}
+              />
+              <Text style={styles.hint}>
+                You are registering your society office. Residents will choose this name when they
+                sign up.
+              </Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.label}>Choose your society</Text>
+              {loadingSocieties ? (
+                <Text style={styles.hint}>Loading societies…</Text>
+              ) : societies.length === 0 ? (
+                <View style={styles.notice}>
+                  <Text style={styles.noticeText}>
+                    No society has registered yet. Ask your society office to create an account
+                    first.
+                  </Text>
+                </View>
+              ) : (
+                <>
+                  {societies.length > 4 && (
+                    <SearchBar
+                      value={societyQuery}
+                      onChangeText={setSocietyQuery}
+                      placeholder="Search your society"
+                    />
+                  )}
+                  {filteredSocieties.length === 0 ? (
+                    <Text style={styles.hint}>No society matches your search.</Text>
+                  ) : (
+                    <View style={styles.chips}>
+                      {filteredSocieties.map((item) => {
+                        const selected = society === item;
+                        return (
+                          <Pressable
+                            key={item}
+                            onPress={() => setSociety(item)}
+                            style={[styles.chip, selected && styles.chipSelected]}
+                          >
+                            <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                              {item}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  )}
+                  <Text style={styles.hint}>
+                    Can&apos;t find your society? Ask your society office to register it on CivicCare
+                    first.
+                  </Text>
+                </>
+              )}
+            </>
+          )}
 
           <AppButton
-            title="Create account"
+            title={submitting ? 'Creating account...' : 'Create account'}
             icon="person-add-outline"
-            onPress={handleRegister}
+            onPress={submitting ? undefined : handleRegister}
             style={styles.submit}
           />
 
@@ -102,6 +202,8 @@ export default function RegisterScreen() {
           </Pressable>
         </View>
       </ScrollView>
+
+      <Popup message={popup} title="Create account" onClose={() => setPopup('')} />
     </KeyboardAvoidingView>
   );
 }
@@ -133,6 +235,23 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: colors.text,
     marginBottom: 6,
+  },
+  hint: {
+    fontSize: 12.5,
+    color: colors.textMuted,
+    marginBottom: spacing.md,
+    lineHeight: 18,
+  },
+  notice: {
+    backgroundColor: colors.surfaceSoft,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  noticeText: {
+    fontSize: 13,
+    color: colors.text,
+    lineHeight: 19,
   },
   chips: {
     flexDirection: 'row',
