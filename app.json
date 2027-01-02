@@ -15,7 +15,19 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CivicCare needs access to your photos to attach a picture to a report."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CivicCare uses your location to fill in where the problem is."
+        }
+      ]
     ]
   }
 }
