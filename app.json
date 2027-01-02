@@ -4,6 +4,7 @@
     "slug": "civiccare",
     "owner": "civiccare",
     "version": "1.0.0",
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#FBF7F4",
@@ -11,7 +12,8 @@
     "android": {
       "package": "com.civiccare.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FBF7F4"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1F4E6B"
       },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
